@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Pop! ⚡ 30Q Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #FF4D6A;
+  --blue: #3B82F6;
+  --yellow: #FFCC00;
+  --green: #22C97A;
+  --purple: #8B5CF6;
+  --orange: #FF8A3D;
+  --pink: #FF6EB4;
+  --bg: #FFF8F0;
+  --card: #FFFFFF;
+  --text: #1A1A2E;
+  --text-light: #6B7280;
+  --correct-bg: #E6FFF2;
+  --wrong-bg: #FFF0F3;
+  --shadow: 0 6px 0 rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 0 rgba(0,0,0,0.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === MEMPHIS FLOATING SHAPES === */
+.memphis-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.shape {
+  position: absolute;
+  opacity: 0.12;
+}
+.shape.circle { border-radius: 50%; }
+.shape.triangle { width:0; height:0; background:none !important; }
+.shape.squiggle { border-radius: 40%; transform: rotate(25deg); }
+.shape.ring { border-radius: 50%; background: transparent !important; }
+.shape.cross { background: transparent !important; }
+
+/* Animated shapes */
+.s1 { width:120px;height:120px;background:var(--red);top:3%;left:2%;animation:bobA 8s ease-in-out infinite; }
+.s2 { width:80px;height:80px;background:var(--blue);top:12%;right:5%;animation:bobB 10s ease-in-out infinite; border:8px solid var(--blue); }
+.s3 { border-left:45px solid transparent;border-right:45px solid transparent;border-bottom:78px solid var(--yellow);top:25%;left:8%;animation:spin 20s linear infinite; }
+.s4 { width:60px;height:60px;background:var(--green);top:40%;right:3%;animation:bobA 12s ease-in-out infinite reverse; }
+.s5 { width:100px;height:40px;background:var(--purple);bottom:30%;left:1%;animation:bobB 9s ease-in-out infinite; }
+.s6 { border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:52px solid var(--orange);bottom:15%;right:8%;animation:spin 15s linear infinite reverse; }
+.s7 { width:50px;height:50px;background:var(--pink);bottom:5%;left:15%;animation:bobA 11s ease-in-out infinite; }
+.s8 { width:70px;height:70px;border:7px solid var(--red);top:55%;left:4%;animation:bobB 13s ease-in-out infinite reverse; }
+.s9 { width:40px;height:40px;background:var(--yellow);top:70%;right:2%;animation:bobA 7s ease-in-out infinite; }
+.s10 { width:90px;height:35px;background:var(--blue);top:85%;left:6%;animation:bobB 14s ease-in-out infinite; border-radius:40%; }
+
+/* Inline decorative dots along the top */
+.dots-strip {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  z-index: 10;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--red) 0 30px, var(--yellow) 30px 60px, var(--blue) 60px 90px, var(--green) 90px 120px, var(--purple) 120px 150px, var(--orange) 150px 180px
+  );
+}
+
+@keyframes bobA { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-18px) rotate(8deg)} }
+@keyframes bobB { 0%,100%{transform:translateY(0) translateX(0)} 50%{transform:translateY(-12px) translateX(10px)} }
+@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes pop { 0%{transform:scale(0.8);opacity:0} 60%{transform:scale(1.05)} 100%{transform:scale(1);opacity:1} }
+@keyframes slideUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+@keyframes confetti { 0%{transform:translateY(0) rotate(0deg);opacity:1} 100%{transform:translateY(-60px) rotate(360deg);opacity:0} }
+
+/* === HEADER === */
+.header {
+  text-align: center;
+  padding: 48px 20px 16px;
+  position: relative;
+  z-index: 1;
+}
+.header h1 {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 2.4rem;
+  letter-spacing: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.header h1 .w1 { color: var(--red); }
+.header h1 .w2 { color: var(--blue); }
+.header h1 .w3 { color: var(--yellow); text-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+.header .sub {
+  font-size: 0.95rem;
+  color: var(--text-light);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* === SCOREBOARD === */
+.scoreboard {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8px;
+}
+.sb-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: 3px solid;
+  background: var(--card);
+  box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+}
+.sb-pill.sb-correct { border-color: var(--green); color: #15803d; }
+.sb-pill.sb-wrong { border-color: var(--red); color: var(--red); }
+.sb-pill.sb-remain { border-color: var(--blue); color: var(--blue); }
+.sb-icon { font-size: 1rem; }
+
+/* === PROGRESS === */
+.progress-area {
+  max-width: 640px;
+  margin: 8px auto 12px;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+.progress-track {
+  height: 16px;
+  background: #F0E6D6;
+  border-radius: 50px;
+  overflow: hidden;
+  border: 3px solid #E0D4C0;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 50px;
+  background: linear-gradient(90deg, var(--red), var(--orange), var(--yellow), var(--green), var(--blue));
+  background-size: 300% 100%;
+  animation: gradientSlide 4s ease infinite;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 0%;
+}
+@keyframes gradientSlide { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+.progress-label {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* === QUESTION DOTS === */
+.q-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+.q-dot {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 2.5px solid #E0D4C0;
+  background: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.q-dot:hover { transform: translateY(-2px); border-color: var(--blue); }
+.q-dot.active { border-color: var(--blue); background: #EBF3FF; color: var(--blue); transform: scale(1.1); }
+.q-dot.dot-correct { border-color: var(--green); background: var(--correct-bg); color: #15803d; }
+.q-dot.dot-wrong { border-color: var(--red); background: var(--wrong-bg); color: var(--red); }
+
+/* === CARD === */
+.card-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.q-card {
+  background: var(--card);
+  border-radius: 24px;
+  border: 4px solid var(--text);
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  position: relative;
+  animation: pop 0.3s ease;
+}
+
+/* Color accent bar */
+.q-card::before {
+  content: '';
+  position: absolute;
+  top: -4px; left: 20px; right: 20px;
+  height: 8px;
+  border-radius: 0 0 8px 8px;
+}
+.q-card[data-color="red"]::before { background: var(--red); }
+.q-card[data-color="blue"]::before { background: var(--blue); }
+.q-card[data-color="yellow"]::before { background: var(--yellow); }
+.q-card[data-color="green"]::before { background: var(--green); }
+.q-card[data-color="purple"]::before { background: var(--purple); }
+.q-card[data-color="orange"]::before { background: var(--orange); }
+
+.q-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  border-radius: 50px;
+  font-family: 'Baloo 2', cursive;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: white;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+}
+.q-card[data-color="red"] .q-badge { background: var(--red); }
+.q-card[data-color="blue"] .q-badge { background: var(--blue); }
+.q-card[data-color="yellow"] .q-badge { background: var(--yellow); color: var(--text); }
+.q-card[data-color="green"] .q-badge { background: var(--green); }
+.q-card[data-color="purple"] .q-badge { background: var(--purple); }
+.q-card[data-color="orange"] .q-badge { background: var(--orange); }
+
+.q-text {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.blank {
+  display: inline-block;
+  min-width: 90px;
+  border-bottom: 3.5px dashed var(--blue);
+  text-align: center;
+  margin: 0 3px;
+  font-weight: 800;
+  color: var(--blue);
+  transition: all 0.3s;
+}
+.blank.filled { border-bottom-color: var(--green); color: var(--green); }
+
+/* === OPTIONS === */
+.opts { display: flex; flex-direction: column; gap: 10px; }
+
+.opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 3px solid #E8E0D4;
+  border-radius: 16px;
+  background: #FFFDF8;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: all 0.15s;
+  text-align: left;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.04);
+  position: relative;
+}
+.opt-btn:hover:not(.locked) {
+  border-color: var(--blue);
+  background: #EBF3FF;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 rgba(59,130,246,0.15);
+}
+.opt-btn:active:not(.locked) {
+  transform: translateY(0);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+}
+
+.opt-letter {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+/* Memphis color rotation for letters */
+.opt-btn:nth-child(1) .opt-letter { background: #FFE0E6; color: var(--red); }
+.opt-btn:nth-child(2) .opt-letter { background: #DBEAFE; color: var(--blue); }
+.opt-btn:nth-child(3) .opt-letter { background: #FFF3CC; color: #B8860B; }
+.opt-btn:nth-child(4) .opt-letter { background: #D5F5E3; color: #15803d; }
+
+.opt-btn:hover:not(.locked) .opt-letter { background: var(--blue); color: white; }
+
+/* States */
+.opt-btn.pick-correct {
+  border-color: var(--green);
+  background: var(--correct-bg);
+  box-shadow: 0 4px 0 rgba(34,201,122,0.2);
+}
+.opt-btn.pick-correct .opt-letter { background: var(--green) !important; color: white !important; }
+
+.opt-btn.pick-wrong {
+  border-color: var(--red);
+  background: var(--wrong-bg);
+  animation: shake 0.4s ease;
+}
+.opt-btn.pick-wrong .opt-letter { background: var(--red) !important; color: white !important; }
+
+.opt-btn.reveal-correct {
+  border-color: var(--green);
+  background: var(--correct-bg);
+}
+.opt-btn.reveal-correct .opt-letter { background: var(--green) !important; color: white !important; }
+
+.opt-btn.locked { cursor: default; }
+.opt-btn.locked:not(.pick-correct):not(.pick-wrong):not(.reveal-correct) { opacity: 0.45; }
+
+/* === FEEDBACK === */
+.fb-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  display: none;
+  animation: slideUp 0.3s ease;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  border: 3px solid;
+}
+.fb-box.show { display: block; }
+.fb-box.fb-ok { background: var(--correct-bg); border-color: rgba(34,201,122,0.3); }
+.fb-box.fb-no { background: var(--wrong-bg); border-color: rgba(255,77,106,0.25); }
+.fb-box .fb-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
+.fb-box .fb-thai { color: var(--text-light); font-size: 0.86rem; margin-top: 6px; font-style: italic; }
+
+.toggle-vocab {
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--purple);
+  cursor: pointer;
+  margin-top: 8px;
+  padding: 2px 0;
+  text-decoration: underline dotted;
+}
+.vocab-detail { display: none; margin-top: 10px; }
+.vocab-detail.show { display: block; }
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.v-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.8);
+  border: 2px solid #F0E6D6;
+  font-size: 0.82rem;
+}
+.v-item strong { color: var(--blue); }
+.v-item .v-thai { color: var(--text-light); font-size: 0.78rem; }
+
+/* === NAVIGATION === */
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  gap: 10px;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 22px;
+  border: 3px solid;
+  border-radius: 50px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.08);
+}
+.nav-btn:active { transform: translateY(2px); box-shadow: none; }
+.nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+.nav-prev {
+  background: white;
+  border-color: #D4C8B8;
+  color: var(--text);
+}
+.nav-prev:hover:not(:disabled) { border-color: var(--blue); background: #EBF3FF; }
+
+.nav-next {
+  background: var(--blue);
+  border-color: var(--text);
+  color: white;
+}
+.nav-next:hover:not(:disabled) { background: #2563EB; transform: translateY(-2px); box-shadow: 0 5px 0 rgba(0,0,0,0.12); }
+
+/* === CONFETTI BURST === */
+.confetti-piece {
+  position: absolute;
+  width: 8px; height: 8px;
+  pointer-events: none;
+  animation: confetti 0.7s ease forwards;
+}
+
+/* === RESULTS === */
+.results {
+  background: var(--card);
+  border: 4px solid var(--text);
+  border-radius: 24px;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  animation: pop 0.4s ease;
+}
+.results h2 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+.results .big-score {
+  font-family: 'Baloo 2', cursive;
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  margin: 10px 0;
+}
+.big-score .sc-num { color: var(--blue); }
+.big-score .sc-slash { color: var(--text-light); font-size: 2.5rem; }
+.results .msg {
+  font-size: 1rem;
+  color: var(--text-light);
+  margin-bottom: 20px;
+}
+
+.retry-btn {
+  padding: 14px 36px;
+  border: 3px solid var(--text);
+  border-radius: 50px;
+  background: var(--yellow);
+  color: var(--text);
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+  transition: all 0.15s;
+}
+.retry-btn:hover { transform: translateY(-3px); box-shadow: 0 7px 0 rgba(0,0,0,0.15); }
+.retry-btn:active { transform: translateY(2px); box-shadow: none; }
+
+.r-list { margin-top: 20px; text-align: left; }
+.r-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 2px solid transparent;
+}
+.r-item.ri-ok { background: var(--correct-bg); border-color: rgba(34,201,122,0.2); }
+.r-item.ri-no { background: var(--wrong-bg); border-color: rgba(255,77,106,0.15); }
+.r-item .ri-n { min-width: 22px; font-weight: 800; color: var(--text-light); }
+
+/* Responsive */
+@media(max-width:500px) {
+  .header h1 { font-size: 1.8rem; }
+  .q-card { padding: 22px 16px; }
+  .vocab-grid { grid-template-columns: 1fr; }
+  .nav-btn { padding: 10px 16px; font-size: 0.88rem; }
+  .q-dot { width: 24px; height: 24px; font-size: 0.6rem; border-radius: 6px; }
+}
+
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-thumb { background: #D4C8B8; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div class="dots-strip"></div>
+
+<div class="memphis-bg">
+  <div class="shape circle s1"></div>
+  <div class="shape ring s2"></div>
+  <div class="shape triangle s3"></div>
+  <div class="shape circle s4"></div>
+  <div class="shape squiggle s5"></div>
+  <div class="shape triangle s6"></div>
+  <div class="shape circle s7"></div>
+  <div class="shape ring s8"></div>
+  <div class="shape circle s9"></div>
+  <div class="shape squiggle s10"></div>
+</div>
+
+<div class="header">
+  <h1><span class="w1">Vocab</span> <span class="w2">Pop!</span> <span class="w3">⚡</span></h1>
+  <div class="sub">30 Questions &bull; Level A2+–B1</div>
+</div>
+
+<div class="scoreboard">
+  <div class="sb-pill sb-correct"><span class="sb-icon">✅</span> <span id="scOk">0</span></div>
+  <div class="sb-pill sb-wrong"><span class="sb-icon">❌</span> <span id="scNo">0</span></div>
+  <div class="sb-pill sb-remain"><span class="sb-icon">📝</span> <span id="scLeft">30</span> left</div>
+</div>
+
+<div class="progress-area">
+  <div class="progress-track"><div class="progress-fill" id="pFill"></div></div>
+  <div class="progress-label" id="pLabel">0 / 30</div>
+</div>
+
+<div class="q-dots" id="dotsBox"></div>
+<div class="card-wrap" id="cardBox"></div>
+
+<script>
+const COLORS = ['red','blue','yellow','green','purple','orange'];
+const LETTERS = ['A','B','C','D'];
+
+const Q = [
+  {id:1,t:"Jake didn't study at all, so it wasn't ______ that he failed the quiz.",
+   o:["impossible","surprising","unfair","obvious"],c:1,
+   v:[{w:"surprising",d:"causing a feeling of surprise; unexpected",th:"น่าประหลาดใจ"},{w:"impossible",d:"cannot happen or be done",th:"เป็นไปไม่ได้"},{w:"unfair",d:"not treating people equally",th:"ไม่ยุติธรรม"},{w:"obvious",d:"easy to see or understand",th:"ชัดเจน / เห็นได้ชัด"}],
+   th:"เจคไม่ได้อ่านหนังสือเลย ดังนั้นจึงไม่น่าประหลาดใจที่เขาสอบตก"},
+  {id:2,t:"The group leader ______ tasks to each member so the project would be done on time.",
+   o:["collected","refused","assigned","postponed"],c:2,
+   v:[{w:"assigned",d:"gave someone a job or responsibility",th:"มอบหมาย"},{w:"collected",d:"gathered things together",th:"รวบรวม / เก็บ"},{w:"refused",d:"said no to something",th:"ปฏิเสธ"},{w:"postponed",d:"moved to a later time",th:"เลื่อนออกไป"}],
+   th:"หัวหน้ากลุ่มมอบหมายงานให้สมาชิกแต่ละคนเพื่อให้โปรเจกต์เสร็จทันเวลา"},
+  {id:3,t:"She has a ______ to check her phone every five minutes, even during class.",
+   o:["talent","reason","permission","tendency"],c:3,
+   v:[{w:"tendency",d:"a habit or likelihood of doing something",th:"แนวโน้ม / นิสัย"},{w:"talent",d:"a natural ability to do something well",th:"พรสวรรค์"},{w:"reason",d:"a cause or explanation for something",th:"เหตุผล"},{w:"permission",d:"approval to do something",th:"การอนุญาต"}],
+   th:"เธอมีนิสัยเช็คโทรศัพท์ทุกห้านาที แม้แต่ตอนเรียน"},
+  {id:4,t:"After the argument, they decided to ______ and become friends again.",
+   o:["reconcile","compete","separate","pretend"],c:0,
+   v:[{w:"reconcile",d:"to become friendly again after a disagreement",th:"คืนดี / ปรับความเข้าใจ"},{w:"compete",d:"to try to win against someone",th:"แข่งขัน"},{w:"separate",d:"to move apart",th:"แยกจากกัน"},{w:"pretend",d:"to act as if something is true when it's not",th:"แกล้งทำ / เสแสร้ง"}],
+   th:"หลังทะเลาะกัน พวกเขาตัดสินใจคืนดีและกลับมาเป็นเพื่อนกันอีกครั้ง"},
+  {id:5,t:"The Wi-Fi connection is really ______ today — it keeps disconnecting every few minutes.",
+   o:["powerful","unstable","expensive","available"],c:1,
+   v:[{w:"unstable",d:"not steady; likely to change or fail",th:"ไม่เสถียร / ไม่มั่นคง"},{w:"powerful",d:"having great strength or force",th:"ทรงพลัง / แรง"},{w:"expensive",d:"costing a lot of money",th:"แพง"},{w:"available",d:"able to be used or obtained",th:"มีให้ใช้ / ว่าง"}],
+   th:"สัญญาณ Wi-Fi ไม่เสถียรมากวันนี้ — หลุดทุกสองสามนาที"},
+  {id:6,t:"He ______ volunteered to present first because nobody else wanted to go.",
+   o:["eagerly","secretly","accidentally","reluctantly"],c:3,
+   v:[{w:"reluctantly",d:"in an unwilling or hesitant way",th:"อย่างไม่เต็มใจ / อย่างลังเล"},{w:"eagerly",d:"in an enthusiastic and excited way",th:"อย่างกระตือรือร้น"},{w:"secretly",d:"in a hidden way; without others knowing",th:"อย่างลับๆ"},{w:"accidentally",d:"by mistake; not on purpose",th:"โดยบังเอิญ"}],
+   th:"เขาอาสานำเสนอเป็นคนแรกอย่างไม่เต็มใจ เพราะไม่มีใครอยากออกไป"},
+  {id:7,t:"The new café downtown has a really cozy ______ — soft lighting, wooden tables, and gentle music.",
+   o:["menu","schedule","atmosphere","location"],c:2,
+   v:[{w:"atmosphere",d:"the feeling or mood of a place",th:"บรรยากาศ"},{w:"menu",d:"a list of food and drinks at a restaurant",th:"เมนู"},{w:"schedule",d:"a planned list of times for activities",th:"ตารางเวลา"},{w:"location",d:"the place where something is",th:"ที่ตั้ง / สถานที่"}],
+   th:"คาเฟ่ใหม่ในเมืองบรรยากาศอบอุ่นมาก — แสงนวล โต๊ะไม้ และเพลงเบาๆ"},
+  {id:8,t:"I ______ agreed to help with the school event, but now I have too much homework.",
+   o:["initially","wisely","firmly","rarely"],c:0,
+   v:[{w:"initially",d:"at the beginning; at first",th:"ในตอนแรก"},{w:"wisely",d:"in a smart and sensible way",th:"อย่างฉลาด"},{w:"firmly",d:"in a strong, determined way",th:"อย่างแน่วแน่"},{w:"rarely",d:"not very often",th:"นานๆ ครั้ง / ไม่ค่อย"}],
+   th:"ตอนแรกฉันตกลงจะช่วยงานโรงเรียน แต่ตอนนี้การบ้านเยอะมาก"},
+  {id:9,t:"The teacher ______ the whole class for finishing the group work ahead of schedule.",
+   o:["scolded","ignored","questioned","praised"],c:3,
+   v:[{w:"praised",d:"expressed approval or admiration",th:"ชมเชย / ยกย่อง"},{w:"scolded",d:"spoke angrily to someone for doing wrong",th:"ดุ / ตำหนิ"},{w:"ignored",d:"paid no attention to",th:"เพิกเฉย"},{w:"questioned",d:"asked in order to get information",th:"ซักถาม"}],
+   th:"ครูชมเชยทั้งชั้นที่ทำงานกลุ่มเสร็จก่อนกำหนด"},
+  {id:10,t:"She's very ______ about her grades — she always aims for the top.",
+   o:["careless","ambitious","humble","generous"],c:1,
+   v:[{w:"ambitious",d:"having a strong desire to succeed",th:"ทะเยอทะยาน / มุ่งมั่น"},{w:"careless",d:"not paying attention; making mistakes easily",th:"สะเพร่า"},{w:"humble",d:"not thinking you are better than others",th:"ถ่อมตัว / สุภาพ"},{w:"generous",d:"willing to give more than expected",th:"ใจกว้าง / เอื้อเฟื้อ"}],
+   th:"เธอทะเยอทะยานมากเรื่องเกรด — ตั้งเป้าอันดับหนึ่งเสมอ"},
+  {id:11,t:"We should ______ our spending this month because we already bought too many things.",
+   o:["increase","track","limit","ignore"],c:2,
+   v:[{w:"limit",d:"to keep within a certain amount",th:"จำกัด"},{w:"increase",d:"to make bigger or more",th:"เพิ่ม"},{w:"track",d:"to follow or monitor something",th:"ติดตาม"},{w:"ignore",d:"to pay no attention to",th:"เพิกเฉย"}],
+   th:"เราควรจำกัดการใช้จ่ายเดือนนี้เพราะซื้อของไปเยอะแล้ว"},
+  {id:12,t:"His explanation was so ______ that even the youngest students could follow it.",
+   o:["straightforward","complicated","brief","boring"],c:0,
+   v:[{w:"straightforward",d:"simple and easy to understand",th:"ตรงไปตรงมา / เข้าใจง่าย"},{w:"complicated",d:"difficult to understand; having many parts",th:"ซับซ้อน"},{w:"brief",d:"lasting a short time",th:"สั้น / กระชับ"},{w:"boring",d:"not interesting",th:"น่าเบื่อ"}],
+   th:"คำอธิบายของเขาเข้าใจง่ายมากจนแม้แต่นักเรียนเล็กๆ ก็ตามทันได้"},
+  {id:13,t:"Don't ______ — it wasn't that dramatic. Just tell me what really happened.",
+   o:["whisper","exaggerate","apologize","interrupt"],c:1,
+   v:[{w:"exaggerate",d:"to make something seem bigger or more important than it really is",th:"พูดเกินจริง"},{w:"whisper",d:"to speak very quietly",th:"กระซิบ"},{w:"apologize",d:"to say sorry",th:"ขอโทษ"},{w:"interrupt",d:"to stop someone while they are talking",th:"พูดแทรก / ขัดจังหวะ"}],
+   th:"อย่าพูดเกินจริง — มันไม่ได้รุนแรงขนาดนั้น แค่บอกมาว่าเกิดอะไรขึ้นจริงๆ"},
+  {id:14,t:"The school trip was ______ due to heavy rain, so we'll go next month instead.",
+   o:["approved","extended","announced","canceled"],c:3,
+   v:[{w:"canceled",d:"called off; decided that it will not happen",th:"ยกเลิก"},{w:"approved",d:"officially agreed to",th:"อนุมัติ"},{w:"extended",d:"made longer in time",th:"ขยายเวลา"},{w:"announced",d:"made known publicly",th:"ประกาศ"}],
+   th:"ทัศนศึกษาถูกยกเลิกเพราะฝนตกหนัก เราจะไปเดือนหน้าแทน"},
+  {id:15,t:"He's always willing to ______ his classmates when they struggle with math.",
+   o:["assist","tease","challenge","avoid"],c:0,
+   v:[{w:"assist",d:"to help someone",th:"ช่วยเหลือ"},{w:"tease",d:"to make fun of someone playfully",th:"แกล้ง / ล้อเลียน"},{w:"challenge",d:"to invite someone to compete or try something difficult",th:"ท้าทาย"},{w:"avoid",d:"to stay away from",th:"หลีกเลี่ยง"}],
+   th:"เขาเต็มใจช่วยเหลือเพื่อนร่วมชั้นเสมอเมื่อพวกเขาเจอความยากลำบากในวิชาคณิต"},
+  {id:16,t:"I need to ______ my essay before submitting it — there might be some spelling mistakes.",
+   o:["delete","publish","revise","translate"],c:2,
+   v:[{w:"revise",d:"to review and make changes to improve",th:"แก้ไข / ปรับปรุง"},{w:"delete",d:"to remove completely",th:"ลบ"},{w:"publish",d:"to make available for people to read",th:"ตีพิมพ์ / เผยแพร่"},{w:"translate",d:"to change from one language to another",th:"แปล"}],
+   th:"ฉันต้องแก้ไขเรียงความก่อนส่ง — อาจมีคำสะกดผิดอยู่"},
+  {id:17,t:"The sunset was absolutely ______ — the sky turned pink, orange, and purple.",
+   o:["dull","ordinary","faint","stunning"],c:3,
+   v:[{w:"stunning",d:"extremely beautiful or impressive",th:"สวยงามจนตะลึง"},{w:"dull",d:"not bright or interesting",th:"หมอง / ไม่น่าสนใจ"},{w:"ordinary",d:"normal; nothing special",th:"ธรรมดา"},{w:"faint",d:"not strong or clear",th:"จาง / เลือนราง"}],
+   th:"พระอาทิตย์ตกสวยงามจนตะลึง — ท้องฟ้าเปลี่ยนเป็นสีชมพู ส้ม และม่วง"},
+  {id:18,t:"You should ______ your time wisely during exams instead of spending too long on one question.",
+   o:["manage","waste","demand","donate"],c:0,
+   v:[{w:"manage",d:"to handle or control effectively",th:"จัดการ / บริหาร"},{w:"waste",d:"to use carelessly without purpose",th:"ทำให้สิ้นเปลือง"},{w:"demand",d:"to ask for something firmly",th:"เรียกร้อง"},{w:"donate",d:"to give for a good cause",th:"บริจาค"}],
+   th:"คุณควรบริหารเวลาให้ดีระหว่างสอบ แทนที่จะใช้เวลานานเกินไปกับข้อเดียว"},
+  {id:19,t:"She felt ______ after she discovered that her closest friend had been spreading rumors about her behind her back.",
+   o:["relieved","betrayed","grateful","inspired"],c:1,
+   v:[{w:"betrayed",d:"feeling hurt because someone broke your trust",th:"รู้สึกถูกทรยศ / ผิดหวัง"},{w:"relieved",d:"feeling happy because worry is gone",th:"โล่งใจ"},{w:"grateful",d:"feeling thankful",th:"ขอบคุณ / ซาบซึ้ง"},{w:"inspired",d:"feeling motivated to do something creative",th:"ได้แรงบันดาลใจ"}],
+   th:"เธอรู้สึกถูกทรยศหลังพบว่าเพื่อนสนิทแอบปล่อยข่าวลือเรื่องเธอลับหลัง"},
+  {id:20,t:"The store offers a 20% ______ on all items this weekend only.",
+   o:["fee","penalty","discount","deposit"],c:2,
+   v:[{w:"discount",d:"a reduction in the usual price",th:"ส่วนลด"},{w:"fee",d:"money paid for a service",th:"ค่าธรรมเนียม"},{w:"penalty",d:"a punishment for breaking a rule",th:"ค่าปรับ / บทลงโทษ"},{w:"deposit",d:"money paid in advance as a guarantee",th:"เงินมัดจำ"}],
+   th:"ร้านลดราคา 20% สำหรับสินค้าทุกชิ้นเฉพาะสุดสัปดาห์นี้เท่านั้น"},
+  {id:21,t:"Learning a new language requires a lot of ______ — you can't become fluent in just a week.",
+   o:["patience","luck","money","silence"],c:0,
+   v:[{w:"patience",d:"the ability to wait calmly or keep trying",th:"ความอดทน"},{w:"luck",d:"good things happening by chance",th:"โชค"},{w:"money",d:"coins or notes used to buy things",th:"เงิน"},{w:"silence",d:"the complete absence of sound",th:"ความเงียบ"}],
+   th:"การเรียนภาษาใหม่ต้องใช้ความอดทนมาก — คุณไม่สามารถพูดคล่องได้ภายในสัปดาห์เดียว"},
+  {id:22,t:"The coach told us not to ______ the other team, even though we were winning easily.",
+   o:["respect","support","contact","underestimate"],c:3,
+   v:[{w:"underestimate",d:"to think something is less important or weaker than it really is",th:"ประเมินต่ำเกินไป / ดูถูก"},{w:"respect",d:"to admire or have a good opinion of",th:"เคารพ / นับถือ"},{w:"support",d:"to help or encourage",th:"สนับสนุน"},{w:"contact",d:"to get in touch with someone",th:"ติดต่อ"}],
+   th:"โค้ชบอกเราว่าอย่าประเมินทีมอื่นต่ำเกินไป แม้ว่าเราจะนำอยู่อย่างง่ายดาย"},
+  {id:23,t:"The main ______ between the two phone models is that one has a better camera while the other has a longer battery life.",
+   o:["similarity","difference","problem","advantage"],c:1,
+   v:[{w:"difference",d:"the way in which things are not the same",th:"ความแตกต่าง"},{w:"similarity",d:"the way in which things are alike",th:"ความคล้ายคลึง"},{w:"problem",d:"a difficulty that needs to be solved",th:"ปัญหา"},{w:"advantage",d:"a good or useful quality",th:"ข้อได้เปรียบ"}],
+   th:"ความแตกต่างหลักระหว่างโทรศัพท์สองรุ่นคือ รุ่นหนึ่งกล้องดีกว่า อีกรุ่นแบตอึดกว่า"},
+  {id:24,t:"Please be ______ when crossing the road — don't just look at your phone.",
+   o:["impatient","cheerful","cautious","curious"],c:2,
+   v:[{w:"cautious",d:"being careful to avoid danger or mistakes",th:"ระมัดระวัง"},{w:"impatient",d:"not willing to wait calmly",th:"ใจร้อน / ไม่อดทน"},{w:"cheerful",d:"happy and positive",th:"ร่าเริง"},{w:"curious",d:"wanting to know or learn something",th:"อยากรู้อยากเห็น"}],
+   th:"กรุณาระมัดระวังเวลาข้ามถนน — อย่ามัวแต่ดูโทรศัพท์"},
+  {id:25,t:"The presentation was well-organized and ______, so most of the audience agreed with the speaker's ideas.",
+   o:["confusing","lengthy","repetitive","convincing"],c:3,
+   v:[{w:"convincing",d:"making you believe something is true or right",th:"น่าเชื่อถือ / โน้มน้าวใจ"},{w:"confusing",d:"difficult to understand",th:"ทำให้สับสน"},{w:"lengthy",d:"lasting a long time; too long",th:"ยืดยาว"},{w:"repetitive",d:"doing the same thing over and over",th:"ซ้ำซาก"}],
+   th:"การนำเสนอเป็นระเบียบและน่าเชื่อถือ ผู้ฟังส่วนใหญ่จึงเห็นด้วยกับแนวคิดของผู้พูด"},
+  {id:26,t:"My grandmother always ______ me to follow my dreams, no matter how difficult they seem.",
+   o:["encourages","discourages","reminds","warns"],c:0,
+   v:[{w:"encourages",d:"gives support, confidence, or hope to someone",th:"ให้กำลังใจ / สนับสนุน"},{w:"discourages",d:"makes someone feel less confident or enthusiastic",th:"ทำให้ท้อ"},{w:"reminds",d:"helps someone remember something",th:"เตือนให้นึกถึง"},{w:"warns",d:"tells someone about a possible danger",th:"เตือน (ภัย)"}],
+   th:"คุณยายให้กำลังใจฉันเสมอให้ตามฝัน ไม่ว่ามันจะดูยากแค่ไหน"},
+  {id:27,t:"He ______ at cooking — last time he tried to make pasta, he burned it completely.",
+   o:["excels","struggles","cheats","improves"],c:1,
+   v:[{w:"struggles",d:"has great difficulty doing something",th:"มีความลำบาก / ทำได้ยาก"},{w:"excels",d:"does extremely well at something",th:"ทำได้ยอดเยี่ยม"},{w:"cheats",d:"acts dishonestly to gain an advantage",th:"โกง"},{w:"improves",d:"gets better over time",th:"พัฒนา / ดีขึ้น"}],
+   th:"เขาทำอาหารไม่เก่งเลย — ครั้งล่าสุดที่ลองทำพาสต้า เขาทำไหม้หมด"},
+  {id:28,t:"The movie was ______ on a true story about a teenager who sailed around the world alone.",
+   o:["filmed","acted","based","focused"],c:2,
+   v:[{w:"based",d:"developed from a particular source (based on)",th:"อิงจาก / สร้างจาก"},{w:"filmed",d:"recorded with a camera",th:"ถ่ายทำ"},{w:"acted",d:"performed a role in a movie or play",th:"แสดง"},{w:"focused",d:"gave special attention to",th:"มุ่งเน้น"}],
+   th:"หนังเรื่องนี้สร้างจากเรื่องจริงของวัยรุ่นที่แล่นเรือรอบโลกคนเดียว"},
+  {id:29,t:"Do you think she would be ______ of handling the translation work? It requires fluency in three languages.",
+   o:["capable","fortunate","nervous","ordinary"],c:0,
+   v:[{w:"capable",d:"having the ability or skill to do something",th:"มีความสามารถ"},{w:"fortunate",d:"having good luck",th:"โชคดี"},{w:"nervous",d:"feeling worried or anxious",th:"กังวล / ประหม่า"},{w:"ordinary",d:"normal; not special",th:"ธรรมดา"}],
+   th:"คุณคิดว่าเธอมีความสามารถรับงานแปลนี้ไหม งานนี้ต้องใช้ความคล่องในสามภาษา"},
+  {id:30,t:"It's important to ______ your goals into smaller steps so they feel more achievable.",
+   o:["abandon","break down","memorize","rush through"],c:1,
+   v:[{w:"break down",d:"to divide into smaller, simpler parts",th:"แบ่งย่อย / แยกเป็นส่วนๆ"},{w:"abandon",d:"to give up completely",th:"ละทิ้ง / ยกเลิก"},{w:"memorize",d:"to learn something so you can remember it exactly",th:"ท่องจำ"},{w:"rush through",d:"to do something too quickly without care",th:"ทำอย่างเร่งรีบ / ลวกๆ"}],
+   th:"สิ่งสำคัญคือต้องแบ่งย่อยเป้าหมายออกเป็นขั้นตอนเล็กๆ จะได้รู้สึกว่าทำได้จริง"}
+];
+
+let cur = 0;
+let ans = new Array(30).fill(null);
+let okN = 0, noN = 0;
+let done = false;
+
+function init() {
+  renderDots();
+  renderQ(0);
+  updateStats();
+}
+
+function renderDots() {
+  const box = document.getElementById('dotsBox');
+  box.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('button');
+    d.className = 'q-dot' + (i === cur ? ' active' : '');
+    if (ans[i]) d.classList.add(ans[i].ok ? 'dot-correct' : 'dot-wrong');
+    d.textContent = i + 1;
+    d.onclick = () => { if (!done) go(i); };
+    box.appendChild(d);
+  }
+}
+
+function go(i) { cur = i; renderDots(); renderQ(i); }
+
+function renderQ(i) {
+  const q = Q[i];
+  const a = ans[i];
+  const col = COLORS[i % COLORS.length];
+  const cWord = q.o[q.c];
+  const blankHtml = a ? `<span class="blank filled">${cWord}</span>` : `<span class="blank">______</span>`;
+  const sentence = q.t.replace('______', blankHtml);
+
+  let optsHtml = '';
+  q.o.forEach((opt, oi) => {
+    let cls = 'opt-btn';
+    if (a) {
+      cls += ' locked';
+      if (oi === a.sel && a.ok) cls += ' pick-correct';
+      else if (oi === a.sel && !a.ok) cls += ' pick-wrong';
+      if (oi === q.c && !a.ok) cls += ' reveal-correct';
+    }
+    optsHtml += `<button class="${cls}" onclick="pick(${i},${oi})" ${a?'disabled':''}>
+      <span class="opt-letter">${LETTERS[oi]}</span><span>${opt}</span></button>`;
+  });
+
+  let fbHtml = '';
+  if (a) {
+    const fbCls = a.ok ? 'fb-ok' : 'fb-no';
+    const icon = a.ok ? '🎉' : '💡';
+    const title = a.ok ? 'Correct!' : `Answer: <strong>${cWord}</strong>`;
+    let vGrid = '';
+    q.v.forEach(v => {
+      vGrid += `<div class="v-item"><strong>${v.w}</strong> — ${v.d}<br><span class="v-thai">${v.th}</span></div>`;
+    });
+    fbHtml = `<div class="fb-box show ${fbCls}">
+      <div class="fb-title">${icon} ${title}</div>
+      <div class="fb-thai">${q.th}</div>
+      <button class="toggle-vocab" onclick="toggleV(this)">ดู Vocabulary ทั้งหมด ▼</button>
+      <div class="vocab-detail"><div class="vocab-grid">${vGrid}</div></div>
+    </div>`;
+  }
+
+  const allDone = ans.every(x => x !== null);
+  const isLast = i === 29;
+  let nextAction, nextLabel;
+  if (isLast && allDone) { nextAction = 'showResults()'; nextLabel = 'See Results ⭐'; }
+  else if (isLast) {
+    const first = ans.findIndex(x => x === null);
+    nextAction = first >= 0 ? `go(${first})` : `go(0)`;
+    nextLabel = 'Next Unanswered →';
+  } else { nextAction = `go(${i+1})`; nextLabel = 'Next →'; }
+
+  document.getElementById('cardBox').innerHTML = `
+    <div class="q-card" data-color="${col}">
+      <div class="q-badge">Q${i+1} / 30</div>
+      <div class="q-text">${sentence}</div>
+      <div class="opts">${optsHtml}</div>
+      ${fbHtml}
+      <div class="nav-row">
+        <button class="nav-btn nav-prev" onclick="go(${i-1})" ${i===0?'disabled':''}>← Prev</button>
+        <button class="nav-btn nav-next" onclick="${nextAction}">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function pick(qi, oi) {
+  if (ans[qi]) return;
+  const q = Q[qi];
+  const ok = oi === q.c;
+  ans[qi] = { sel: oi, ok };
+  if (ok) { okN++; spawnConfetti(); }
+  else noN++;
+  updateStats();
+  renderDots();
+  renderQ(qi);
+}
+
+function spawnConfetti() {
+  const card = document.querySelector('.q-card');
+  if (!card) return;
+  const colors = ['var(--red)','var(--blue)','var(--yellow)','var(--green)','var(--purple)','var(--orange)','var(--pink)'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = (30 + Math.random() * 40) + '%';
+    el.style.top = '50%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (6 + Math.random() * 6) + 'px';
+    el.style.height = (6 + Math.random() * 6) + 'px';
+    el.style.animationDuration = (0.5 + Math.random() * 0.4) + 's';
+    el.style.animationDelay = (Math.random() * 0.15) + 's';
+    const angle = (Math.random() - 0.5) * 120;
+    el.style.setProperty('--dx', (Math.random() - 0.5) * 100 + 'px');
+    card.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+}
+
+function toggleV(btn) {
+  const detail = btn.nextElementSibling;
+  if (detail.classList.contains('show')) {
+    detail.classList.remove('show');
+    btn.textContent = 'ดู Vocabulary ทั้งหมด ▼';
+  } else {
+    detail.classList.add('show');
+    btn.textContent = 'ซ่อน Vocabulary ▲';
+  }
+}
+
+function updateStats() {
+  const answered = ans.filter(x => x !== null).length;
+  document.getElementById('scOk').textContent = okN;
+  document.getElementById('scNo').textContent = noN;
+  document.getElementById('scLeft').textContent = 30 - answered;
+  document.getElementById('pFill').style.width = (answered / 30 * 100) + '%';
+  document.getElementById('pLabel').textContent = `${answered} / 30`;
+}
+
+function showResults() {
+  done = true;
+  const pct = Math.round(okN / 30 * 100);
+  let msg = pct === 100 ? 'Perfect! You\'re a vocab superstar! 🏆'
+    : pct >= 80 ? 'Awesome work! Almost there! 🌟'
+    : pct >= 60 ? 'Good job! Keep it up! 💪'
+    : pct >= 40 ? 'Not bad! Review and try again! 📖'
+    : 'Keep practicing — you\'ll get there! 🌱';
+
+  let list = '';
+  Q.forEach((q, i) => {
+    const a = ans[i];
+    const cls = a.ok ? 'ri-ok' : 'ri-no';
+    const icon = a.ok ? '✅' : '❌';
+    const word = q.o[q.c];
+    const extra = !a.ok ? ` <span style="color:var(--text-light)">(You: ${q.o[a.sel]})</span>` : '';
+    list += `<div class="r-item ${cls}"><span class="ri-n">${i+1}.</span>${icon} <strong>${word}</strong>${extra}</div>`;
+  });
+
+  document.getElementById('cardBox').innerHTML = `
+    <div class="results">
+      <h2>Quiz Complete!</h2>
+      <div class="big-score"><span class="sc-num">${okN}</span><span class="sc-slash"> / 30</span></div>
+      <div class="msg">${msg}</div>
+      <button class="retry-btn" onclick="restart()">🔄 Try Again!</button>
+      <div class="r-list">${list}</div>
+    </div>`;
+}
+
+function restart() {
+  done = false;
+  cur = 0;
+  ans = new Array(30).fill(null);
+  okN = 0; noN = 0;
+  updateStats();
+  renderDots();
+  renderQ(0);
+}
+
+init();
+</script>
+</body>
+</html>
